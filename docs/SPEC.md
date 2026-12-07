@@ -1,4 +1,4 @@
-# Specifikacija: Sustav za izdavanje i prodaju ulaznica
+# Specifikacija: EventGate
 
 ## Opis
 
@@ -13,7 +13,7 @@ Decentralizirani sustav za izdavanje, prodaju i preprodaju ulaznica za događaje
 - **Član / fan s iskaznicom** — nositelj aktivne članske iskaznice koji može sudjelovati u pripadajućoj predprodaji.
 - **Preprodavatelj** — trenutačni vlasnik ulaznice koji je može preprodati najviše jednom i unutar zadanog cjenovnog ograničenja.
 
-Jedna adresa može sudjelovati u više uloga. Identitet kupca za ograničenje od pet ulaznica treba razriješiti prema otvorenom pitanju.
+Jedna adresa može sudjelovati u više uloga. Identitet kupca za ograničenje od pet ulaznica određuje se adresom novčanika.
 
 ## Odluke o tokenu
 
@@ -27,7 +27,7 @@ Jedna adresa može sudjelovati u više uloga. Identitet kupca za ograničenje od
 | Administratori | Vlasnik ugovora dodaje i uklanja administratore. Administrator ne može ukloniti vlasnika. |
 | Gubitak ključa | Korisnički tokeni se u pravilu ne vraćaju. Ugovor može nastaviti raditi ako se izgubi ključ vlasnika, ali upravljačke funkcije mogu postati nedostupne; vlasništvo se zato može držati na multisig novčaniku. |
 
-Adresa na koju se dodjeljuje početna količina nije određena.
+Početna količina dodjeljuje se primatelju odabranom pri pokretanju ugovora; naknadna izdanja nisu dopuštena.
 
 ## Odluke o modulu
 
@@ -82,10 +82,10 @@ Poruke grešaka u ovoj specifikaciji su točni tekstovi zahtijevani za odbijene 
 
 ### Opoziv članske iskaznice
 
-- **Tko:** nije određeno.
+- **Tko:** administrator i organizator koji je izdao iskaznicu.
 - **Ulazi:** identifikator iskaznice ili kombinacija adrese i događaja/sezone.
 - **Što radi:** opoziva iskaznicu izdanu greškom ili zlouporabljenu.
-- **Kada pada:** ovlaštena uloga za opoziv i poruka za slučaj nepostojeće ili već opozvane iskaznice nisu određene.
+- **Kada pada:** pozivatelj nije ovlašten za opoziv. Novi poziv za istoj adresi i događaju/sezoni dopušten je tek nakon opoziva prethodne iskaznice.
 
 ### Prijenos članske iskaznice
 
@@ -128,10 +128,10 @@ Poruke grešaka u ovoj specifikaciji su točni tekstovi zahtijevani za odbijene 
 |---|---:|---:|---:|---:|
 | Dodati ili ukloniti administratora | Da | Ne | Ne | Ne |
 | Ukloniti vlasnika | Ne | Ne | Ne | Ne |
-| Postaviti pravilo cijene preprodaje | Nije određeno | Da | Ne | Ne |
-| Ovlastiti ili ukloniti organizatora | Nije određeno | Da | Ne | Ne |
+| Postaviti pravilo cijene preprodaje | Ne | Da | Ne | Ne |
+| Ovlastiti ili ukloniti organizatora | Ne | Da | Ne | Ne |
 | Izdati člansku iskaznicu | Ne | Ne | Da | Ne |
-| Opozvati člansku iskaznicu | Nije određeno | Nije određeno | Nije određeno | Ne |
+| Opozvati člansku iskaznicu | Ne | Da | Da, samo vlastitu izdanju | Ne |
 | Kupiti u predprodaji | Ne | Ne | Ne | Da, uz odgovarajuću aktivnu iskaznicu |
 | Kupiti u redovnoj prodaji | Ne | Ne | Ne | Da |
 | Preprodati ulaznicu | Ne | Ne | Ne | Da, samo vlasnik i samo jednom |
@@ -150,7 +150,7 @@ Podaci potrebni za provedbu navedenih pravila:
 - Za ulaznicu: događaj, izvorna cijena, trenutačni vlasnik i je li već preprodana.
 - Evidencija kupljenog broja ulaznica po kupcu i događaju radi ograničenja od pet ulaznica kroz predprodaju i redovnu prodaju.
 
-Točan format identifikatora, cijena, plaćanja i ulaznice nije određen.
+Identifikatori događaja i sezone koriste `uint256 eventId`, cijene i iznosi koriste `uint256`, a valjanost `uint64` vremenske oznake. Razdoblja prodaje, način plaćanja i detaljni model ulaznice ostaju otvoreni.
 
 ## Što se NE sprema na blockchain
 
@@ -244,6 +244,11 @@ Točan format identifikatora, cijena, plaćanja i ulaznice nije određen.
 - **Kada:** pokuša upravljati tuđom ulaznicom ili sredstvima.
 - **Tada:** transakcija se odbija s točnom porukom `Administrator cannot manage tickets or funds`.
 
+### K18 — Opoziv članske iskaznice
+- **Zadano:** administrator ili organizator želi opozvati člansku iskaznicu.
+- **Kada:** ovlašteni administrator ili organizator koji je izdao iskaznicu opozove iskaznicu izdanu greškom ili zlouporabom.
+- **Tada:** iskaznica postaje neaktivna i ista adresa može dobiti novu iskaznicu za isti `eventId` tek nakon opoziva.
+
 ## Izvan opsega
 
 - Naknadno izdavanje EVT-a i prijenos EVT-a između adresa.
@@ -252,20 +257,44 @@ Točan format identifikatora, cijena, plaćanja i ulaznice nije određen.
 - Administratorsko upravljanje tuđim ulaznicama ili sredstvima.
 - Funkcionalnosti koje nisu navedene u ovoj specifikaciji.
 
-## Otvorena pitanja
+## Odgovorena i otvorena pitanja
 
-1. Koja adresa prima početnih 1.000.000 EVT i kako se početna količina raspodjeljuje?
-2. Jesu li `approve` i spaljivanje tuđih tokena uz odobrenje podržani, s obzirom na ograničenje `transferFrom`?
-3. Tko smije opozvati člansku iskaznicu? Može li se nakon opoziva izdati nova iskaznica za istu adresu i događaj/sezonu?
-4. Kako se definira „osoba” za ograničenje od pet ulaznica ako kupac koristi više adresa ili iskaznicu: adresa novčanika, identifikator iskaznice ili drugo?
-5. Primjenjuje li se ograničenje od pet ulaznica i na kupnje u preprodaji?
-6. Mogu li nositelji članske iskaznice kupovati i u redovnoj prodaji?
-7. Je li ograničenje od 20 % fiksno ili ga administrator može mijenjati? Ako je promjenjivo, koja je najveća dopuštena vrijednost?
-8. U kojoj valuti/jedinici se zadaju izvorna cijena i cijena preprodaje te kako se zaokružuje izračun od 20 %?
-9. Kako se određuju događaji, cijena i količina ulaznica, razdoblja predprodaje/redovne prodaje te način plaćanja?
-10. U kojem se obliku ulaznica predstavlja na lancu i kako se određuju njeni metapodaci?
-11. Koje su točne granice valjanosti iskaznice i koji identifikatori određuju istu sezonu ili događaj?
+### Odgovorene odluke
+
+- Početnih 1.000.000 EVT dodjeljuje se primatelju odabranom pri pokretanju ugovora. Naknadna izdanja nisu dopuštena.
+- `approve` ostaje dio ERC-20 sučelja radi standardne kompatibilnosti, ali ne dopušta prijenos; `transfer` i `transferFrom` vraćaju `Token not transferable`. Spaljivanje tuđih tokena nije podržano.
+- Člansku iskaznicu mogu opozvati administrator i organizator koji ju je izdao. Nakon opoziva može se izdati nova iskaznica za istu adresu i isti `eventId` ako prethodna iskaznica nije aktivna.
+- Kupac se za ograničenje od pet ulaznica identificira adresom novčanika. Identitet kupca nije povezan s identifikatorom iskaznice.
+- Ograničenje od pet ulaznica zbraja kupnje u predprodaji i redovnoj prodaji za istu adresu i događaj.
+- Nositelj aktivne članske iskaznice može kupovati ulaznice i u redovnoj prodaji.
+- Maksimalna cijena preprodaje zadano je 120 %. Administrator može mijenjati pravilo, ali najveća dopuštena vrijednost ostaje 120 %.
+- Izvorna cijena i cijena preprodaje predstavljaju se kao `uint256` u wei jedinicama. Granica se izračunava množenjem izvorne cijene cijelim postotkom i dijeljenjem sa 100.
+- Članska iskaznica predstavlja se ERC-721 NFT-om s `uint256` identifikatorom. Ulaznica se predstavlja identifikatorom `uint256` i podacima o događaju, izvornoj cijeni, trenutačnom vlasniku i statusu preprodaje.
+- Događaj ili sezona određeni su `uint256 eventId`. Valjanost iskaznice određena je `uint64 validFrom` i `uint64 validUntil` Unix vremenskim oznakama.
+
+### Još otvorena pitanja
+
+1. Kako se određuju događaji, cijena i količina ulaznica, razdoblja predprodaje/redovne prodaje te način plaćanja?
 
 ## Sljedivost
 
-Popunjava se u etapi 3.
+| Funkcija | Kriteriji |
+|---|---|
+| Inicijalizacija ugovora / početno izdavanje EVT-a | K1 |
+| `addAdmin(address)` | K5 |
+| `removeAdmin(address)` | K5, K6 |
+| `setMaxResalePercentage(uint256)` | K7, K13 |
+| `authorizeOrganizer(address)` | K7 |
+| `removeOrganizer(address)` | K7 |
+| `issueMembership(address, uint256, string, string, string, uint64, uint64)` | K8, K9, K10 |
+| `revokeMembership(uint256)` | K18 |
+| `safeTransferFrom(address, address, uint256, bytes)` | K16 |
+| `safeTransferFrom(address, address, uint256)` | K16 |
+| `transferFrom(address, address, uint256)` | K16 |
+| `buyPresaleTickets(uint256, uint256)` | K11, K12 |
+| `buyTickets(uint256, uint256)` | K12 |
+| `resellTicket(uint256, uint256)` | K13, K14, K15 |
+| `transfer(address, uint256)` | K2 |
+| `transferFrom(address, address, uint256)` | K2 |
+| `burn(uint256)` | K3, K4 |
+| Upravljanje tuđom ulaznicom ili sredstvima administratora | K17 |
