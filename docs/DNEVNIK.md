@@ -20,6 +20,8 @@
 - Transaction fee: 0.000306900003069 ETH
 - Gas used x Gas Price: 306.900003069 (0.000306900003069 ETH) - jednako je naknadi
 
+## T2 — Specifikacija (5.12.2026.)
+
 - ### Tablica odluka
 | Nalaz | Odluka (prihvaćeno / odbijeno) | Obrazloženje |
 | ------------- | ------------- | ------------- |
@@ -42,3 +44,7 @@
 | „Bez osobnih podataka” nije tehnički provjerljiv kriterij | Prihvaćeno | Metapodaci moraju sadržavati samo projectName, eventId, membershipType, validFrom i validUntil; zahtjev s drugim poljem ili vrijednošću koja odgovara adresi e-pošte, osobnom identifikatoru ili pravom imenu vraća Invalid membership metadata. |
 | Valuta i zaokruživanje izračuna nisu određeni | Prihvaćeno |  Cijene se izražavaju u 18-decimalnim najmanjim jedinicama te se najveća dopuštena cijena izračunava kao originalPrice * 120 / 100 na cijelobrojnoj osnovi. Za razlomak prema dolje se primjenjuje samo precizno utvrđeno pravilo zaokruživanja. |
 | „Zlouporabljena” iskaznica nije mjerljiv uvjet | Prihvaćeno | Opoziv zbog zlouporabe dopušten je samo nakon popisa razlozima duplicated issuance, fraud, policy violation i expired identity check; svi ostali razlozi vraćaju Invalid revoke reason. |
+
+## T3 - Sučelje i token (7.12.2026.)
+
+U 1. dijelu etape 3 tražila sam AI da napravi sučelje po predlošku zadanom u dokumentu. AI je postavio nekoliko otvorenih pitanja na koja sam dala odgovor (Točne potpise funkcija i događaja, Tipovi identifikatora, cijena i razdoblja, Otvorene uloge i pravila) te je prema mojim odgovorima napravio kod za sučelje. Kompajliranje u Remix-u je prošlo bez poteškoća. Pregledala sam kod da potvrdim da je sve onako kako sam rekla AI-ju da napravi. Nakon toga sam popunila tablicu sljedivosti u SPEC.md daototeci povezujući funkcije koje su dodane u ugovor sa zadanim kriterijima. 
