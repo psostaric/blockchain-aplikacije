@@ -68,12 +68,6 @@ interface IEventGateToken {
     // Spaljivanje iznad vlastitog stanja mora vratiti Insufficient token balance.
     function burn(uint256 amount) external;
 
-    // Uloga: bilo koja adresa.
-    event Transfer(address indexed from, address indexed to, uint256 value);
-
-    // Uloga: bilo koja adresa.
-    event Approval(address indexed owner, address indexed spender, uint256 value);
-
     // Uloga: vlasnik ugovora. SPEC: K5.
     event AdminAdded(address indexed admin);
 
