@@ -48,3 +48,9 @@
 ## T3 - Sučelje i token (7.12.2026.)
 
 U 1. dijelu etape 3 tražila sam AI da napravi sučelje po predlošku zadanom u dokumentu. AI je postavio nekoliko otvorenih pitanja na koja sam dala odgovor (Točne potpise funkcija i događaja, Tipovi identifikatora, cijena i razdoblja, Otvorene uloge i pravila) te je prema mojim odgovorima napravio kod za sučelje. Kompajliranje u Remix-u je prošlo bez poteškoća. Pregledala sam kod da potvrdim da je sve onako kako sam rekla AI-ju da napravi. Nakon toga sam popunila tablicu sljedivosti u SPEC.md daototeci povezujući funkcije koje su dodane u ugovor sa zadanim kriterijima. 
+
+| Kriterij | Što sam kliknula | Očekivano | Dobiveno (poruka iz konzole) |
+| ------------- | ------------- | ------------- | ------------- |
+| K2 | Na transferu s glavnom računa pokušala prebaviti 1 EVT na drugi račun. | Pada: "Token not transferable." | Pada: "Token not transferable." |
+| K3 | S glavnog računa sam prvo pozvala balanceOf i totalSupply računa primatelja, nakon toga sam obavila transakciju s funkcijom burn | Molekularni iznos manji za 1000000000000000000. | Molekularni iznos manji za 1000000000000000000. |
+| K5 | Odabrala sam drugi račun i u addAdmin dodala drugu adresu. | Pada: "Caller is not the owner." | Pada: "Caller is not the owner." |
