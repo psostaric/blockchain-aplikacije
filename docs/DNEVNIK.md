@@ -20,30 +20,41 @@
 - Transaction fee: 0.000306900003069 ETH
 - Gas used x Gas Price: 306.900003069 (0.000306900003069 ETH) - jednako je naknadi
 
+- ## 1. 18.11. Odabir niše i modula
+- **Tražila sam:** prijedloge za nišu i funkcionalnosti
+- **AI je vratio:** među ostalim prijavu problema, povlačenje novca tijekom prodaje i veće ovlasti osoblju na ulazu
+- **Provjerila i ispravila:** Tri gore navedena sam prijedloga odbila, prihvatila sam prijedlog za administratora s ograničenim ovlastima.
+- **Naučila sam:** AI predlaže više nego što stane u opseg projekta te nije uvijek precizan i previše generalizira.
+
 ## T2 — Specifikacija (5.12.2026.)
 
 - ### Tablica odluka
 | Nalaz | Odluka (prihvaćeno / odbijeno) | Obrazloženje |
 | ------------- | ------------- | ------------- |
-| Fiksno ograničenje od 20 % nasuprot administratorskoj izmjeni | Prihvaćeno |  Ako je pravilo promjenjivo, administrator može postaviti samo vrijednosti u rasponu od 100 % do unaprijed određenog maksimuma; svaka izvanrasponska vrijednost vraća Invalid resale limit. Ako je pravilo fiksno, administrator ga ne može promijeniti i svaka takva pozivnica se odbija s Caller is not an administrator ili novom točno definiranom porukom. |
-| K6 je logički pogrešno formuliran | Prihvaćeno | Kada bilo koja adresa, uključujući administratora, pokušava ukloniti adresu koja trenutno ima ulogu vlasnika, transakcija se odbija s Owner cannot be removed; pokušaj vlasnika da ukloni samoga sebe također se odbija istom porukom. |
+| Fiksnih 20 % ili administrator može mijenjati | Djelomično prihvaćeno | Administrator može mijenjati pravilo, ali najviše do 120 % izvorne cijene. Veća vrijednost vraća Resale percentage exceeds limit. Donja granica pravila nije određena. |
+| K6 je logički pogrešno formuliran | Prihvaćeno | Svaki pokušaj uklanjanja vlasnika vraća Owner cannot be removed. |
 | Kupnja ulaznice poslije završetka događaja ili pretprodaje | Odbijeno | Članovi koji imaju člansku iskaznicu mogu sudjelovati i u običnoj prodaji. |
-| Ograničenje preprodaje ne ograničava donju cijenu | Prihvaćeno | Preprodajna cijena mora biti cijeli broj veći od nule i ne smije prelaziti točno izračunati maksimum; cijena nula ili negativna vraća Invalid resale price. |
+| Ograničenje preprodaje ne ograničava donju cijenu | Odbijeno | Ograničena je samo najviša cijena. Vlasnik može ponuditi ulaznicu po bilo kojoj nižoj cijeni, uključujući nulu. |
 | Ograničenje od pet ulaznica djelomično je dvosmisleno | Odbijeno | Limit od pet ulaznica odnos se na jedan događaj, bilo da je su ulaznice kupljene u preprodaji ili redovnoj prodaji. |
-| Prazni i višestruki događaji | Prihvaćeno | Za događaj koji ne postoji ili nije u prodajnoj fazi vraća se Event not available; nula, negativan ili necelobrojni broj ulaznica vraća Invalid ticket quantity. Količina mora biti cijeli broj od 1 do raspoloživog kapaciteta. |
-| Istodobne kupnje mogu zaobići limit od pet | Prihvaćeno | Za svaku kupnju sustav u jednoj atomarnoj transakciji provjerava zbroj prethodno kupljenih i novih ulaznica; šesti validan zahtjev iz bilo koje faze vraća Ticket limit exceeded. |
-| Opozvana iskaznica nema definirano ponašanje | Prihvaćeno | Samo administrator ili ovlašteni organizator definiran u konfiguraciji može opozvati postojeću aktivnu iskaznicu. Ponavljeni opoziv vraća Membership already revoked; opoziv nepostojeće Membership not found; nakon opoziva nova se iskaznica može izdati samo ako je prošli opoziv zbog pogreške iako protokol jasno evidentira to. |
+| Prazni i višestruki događaji | Djelomično prihvaćeno | Svaki eventId je valjan, bez provjere postojanja, prodajne faze i kapaciteta. Kupnja nula ulaznica vraća Quantity must be greater than zero, a više od pet Ticket limit exceeded. |
+| Istodobne kupnje mogu zaobići limit od pet | Djelomično prihvaćeno | Limit od pet ulaznica po događaju vrijedi po adresi novčanika. Identitet kupca se ne provjerava, pa korištenje više adresa nije spriječeno. |
+| Opozvana iskaznica nema definirano ponašanje | Prihvaćeno | Iskaznicu opoziva administrator ili organizator koji ju je izdao. Ponovljeni opoziv vraća Membership already revoked, a opoziv nepostojeće Membership does not exist. Nakon opoziva može se izdati nova. |
 | Valjanost iskaznice nema precizne granice | Prihvaćeno | Ako je trenutni Unix timestamp strogo izvan [validFrom, validUntil], kupnja predprodaje vraća Membership required for presale; granice se uključuju ako je vriijednost validFrom <= now <= validUntil. |
 | Kupnja ulaznice poslije završetka događaja ili pretprodaje | Odbijeno | Članovi sa članskom iskaznicom moći će kupiti ulaznice i u redovnoj prodaji. |
-| Preprodaja iste ulaznice kroz više adresa | Prihvaćeno | : Samo adresa iz polja currentOwner može pozvati preprodaju; sve ostale adrese vraća se Only ticket owner can resell, a prijenos se evidentira tek nakon uspješne preprodaje. |
-| Zaobilaženje limit od pet korištenjem više adresa | Prihvaćeno | Specifikacija mora odrediti dokazivanje osobnog identiteta ili blokirati transakcije po adresi; minimalno, zbroj kupnje istog događaja po jednoj adresi ne smije prijeći pet, uz točno definiranu strategiju za više adresa. |
-| Administrator može zamijeniti pravilo cijene radi tržišne zloupotrebe | Prihvaćeno | Nova maksimalna cijena ne smije prelaziti 120 % niti se smije mijenjati više od jednom u određenom razdoblju; svaka neovlaštena izmjena vraća Invalid resale limit. |
-| Neovlaštena igra članstvom i pozivima za opoziv | Prihvaćeno | Samo jasno određena uloga smije opozvati iskaznicu. Svi ostali pozivatelji vraćaju Caller is not authorized to revoke; svaki poziv mora sadržavati razlog, ali razlog ne može biti prazno polje. |
-| Odobrenja za NFT mogu zaobići zabranu prijenosa | Prihvaćeno | Poziv svakog transfer, safeTransferFrom, approve ili setApprovalForAll za NFT vraća Membership not transferable; neuspjeli prijenos ne smije promijeniti stanje ni odobrenja. |
-| Početna adresa nije određena | Prihvaćeno |  Pri deploymentu se adresa primača mora navesti kao nepromjenjiv konstruktor-parametar i mora imati balans točno 1000000 * 10^18, dok sve ostale adrese imaju nula. |
-| „Bez osobnih podataka” nije tehnički provjerljiv kriterij | Prihvaćeno | Metapodaci moraju sadržavati samo projectName, eventId, membershipType, validFrom i validUntil; zahtjev s drugim poljem ili vrijednošću koja odgovara adresi e-pošte, osobnom identifikatoru ili pravom imenu vraća Invalid membership metadata. |
-| Valuta i zaokruživanje izračuna nisu određeni | Prihvaćeno |  Cijene se izražavaju u 18-decimalnim najmanjim jedinicama te se najveća dopuštena cijena izračunava kao originalPrice * 120 / 100 na cijelobrojnoj osnovi. Za razlomak prema dolje se primjenjuje samo precizno utvrđeno pravilo zaokruživanja. |
-| „Zlouporabljena” iskaznica nije mjerljiv uvjet | Prihvaćeno | Opoziv zbog zlouporabe dopušten je samo nakon popisa razlozima duplicated issuance, fraud, policy violation i expired identity check; svi ostali razlozi vraćaju Invalid revoke reason. |
+| Preprodaja iste ulaznice kroz više adresa | Prihvaćeno | Samo adresa iz polja currentOwner može pozvati preprodaju; sve ostale adrese vraća se Only ticket owner can resell, a prijenos se evidentira tek nakon uspješne preprodaje. |
+| Administrator može zamijeniti pravilo cijene radi tržišne zloupotrebe | Djelomično prihvaćeno | Pravilo nikada ne može prijeći 120 %. Učestalost izmjena nije ograničena. Poziv računa koji nije administrator vraća Caller is not an administrator. |
+| Neovlaštena igra članstvom i pozivima za opoziv | Djelomično prihvaćeno | Opoziv smiju pozvati samo administrator i organizator izdavatelj; ostali dobivaju Not authorized to revoke. Razlog opoziva se ne unosi. |
+| Odobrenja za NFT mogu zaobići zabranu prijenosa | Djelomično prihvaćeno | approve i setApprovalForAll rade standardno, ali transferFrom i safeTransferFrom uvijek vraćaju Membership not transferable, pa odobrenje ne omogućuje prijenos. |
+| Početna adresa nije određena | Prihvaćeno |  Pri deploymentu se adresa primatelja mora navesti kao nepromjenjiv konstruktor-parametar i mora imati balans točno 1000000 * 10^18, dok sve ostale adrese imaju nula. |
+| „Bez osobnih podataka” nije tehnički provjerljiv kriterij | Djelomično prihvaćeno | Metapodaci sadrže samo naziv projekta, događaj, vrstu iskaznice i razdoblje valjanosti. Ugovor ne provjerava sadržaj tih polja, pa je za to odgovoran organizator. |
+| Valuta i zaokruživanje izračuna nisu određeni | Prihvaćeno |  Cijene se izražavaju u 18-decimalnim najmanjim jedinicama te se najveća dopuštena cijena izračunava kao originalPrice * 120 / 100 na cjelobrojnoj osnovi. Za razlomak prema dolje se primjenjuje samo precizno utvrđeno pravilo zaokruživanja. |
+| „Zlouporabljena” iskaznica nije mjerljiv uvjet | Odbijeno | Razlog opoziva procjenjuje administrator ili organizator izdavatelj; ugovor ne vodi popis razloga. |
+
+## 2. 5.12. Pregled specifikacije
+- **Tražila sam:** da AI pronađe rupe u specifikaciji
+- **AI je vratio:** popis nalaza te dao prijedloge što bi bilo dobro, a što ne
+- **Provjerila i ispravila:** Dio prijedloga sam prihvatila, dio djelomično prihvatila, a dio odbila jer sam smatrala ili da su prekompleksni za opseg projekta ili ne ono što želim u svom projektu.
+- **Naučila sam:** Svaki nalaz treba procijeniti, a ne automatski prihvatiti jer ne moraju svi prijedlozi odgovarati onome što radimo, a mogu i dodatno zakomplicirati situaciju.
 
 ## T3 - Sučelje i token (7.12.2026.)
 
@@ -55,6 +66,12 @@ U 1. dijelu etape 3 tražila sam AI da napravi sučelje po predlošku zadanom u 
 | K3 | S glavnog računa sam prvo pozvala balanceOf i totalSupply računa primatelja, nakon toga sam obavila transakciju s funkcijom burn | Molekularni iznos manji za 1000000000000000000. | Molekularni iznos manji za 1000000000000000000. |
 | K5 | Odabrala sam drugi račun i u addAdmin dodala drugu adresu. | Pada: "Caller is not the owner." | Pada: "Caller is not the owner." |
 
+## 3. 7.12. Sučelje ugovora
+- **Tražila sam:** Sučelje po predlošku
+- **AI je vratio:** Prvo pitanja o potpisima funkcija, tipovima i ulogama, zatim kod
+- **Provjerila i ispravila:** Prvo sam provjerila kod u VSC, pogledala kojim kriterijima odgovara, tražila dodatna objašnjenja za nejasnoće. Nakon toga sam ga kompajlirala u Remixu.
+- **Naučila sam:** Bolji je rezultat kad AI pita, nego kada ga pretpostavlja jer ne pohvata uvijek sve kriterije i ne napravi sve sto bi trebao.
+
 ## T4 - Modul i testovi (8.12.2026.)
 
 | Zapis | Pogreška | Ispravak |
@@ -63,4 +80,40 @@ U 1. dijelu etape 3 tražila sam AI da napravi sučelje po predlošku zadanom u 
 | Preprodaja nije bila potpuna | Ulaznica se mogla ponuditi, ali ne i kupiti. | Dodana je funkcija buyResaleTicket. |
 | Pogrešna oznaka | Uz revokeMembership je stajao i K17, a pripada mu samo K18. | Prepravljeno da piše samo K18. |
 | SPEC je bio nepotpun | Nedostajala je cijena, plaćanje, preprodaja i dio poruka grešaka. | SPEC.md je dopisan. |
+
+## 4. 8.12. Modul i otvorena pitanja
+- **Tražila sam:** EventgateModul.sol strogo po specifikaciji
+- **AI je vratio:** Vratio je osam pitanja (cijena, plaćanje, preprodaja, poruke grešaka)
+- **Provjerila i ispravila:** Provjerila i prihvatila prijedloge ukoliko su validni te ih ih dopisati u SPEC.md
+- **Naučila sam:** U specifikaciji se još uvijek mogu naći greške te ju uvijek treba nadopunjavati kako bi kod bio što bolji.
+  
+## 5. 8.12. Nepotpuna preprodaja
+- **Tražila sam:** modul s preprodajom
+- **AI je vratio:** funkciju koja samo bilježi ponudu, bez kupnje
+- **Provjerila i ispravila:** zatražila dopunu pa je dodan buyResaleTicket
+- **Naučila sam:** Kod se može kompajlirati, a da korisnik ne može dovršiti radnju i AI može pogriješiti i može mu promaknuti osnovna funkcija.
+
+## 6. 8.12. Greška u K6
+- **Tražila sam:** testove za sve kriterije
+- **AI je vratio:** testove, od kojih je K6 pao jer su provjere u removeAdmin bile posložene krivim redoslijedom
+- **Provjerila i ispravila:** zamijenjen redoslijed provjera, svi testovi prolaze
+- **Naučila sam:** ručna provjera u Remixu (K2, K3, K5) nije obuhvatila K6, a test je te su zato testovi potrebni kako bi se uhvatila i pogreška koja lako prođe kroz ručnu provjeru.
+
+## 7. 8.12. Kompajliranje u Remixu
+- **Tražila sam:** pomoć jer Remix javlja "mcopy not found"
+- **AI je vratio:** objašnjenje da treba EVM verzija cancun, dok je prije toga kod provjerio samo novijim kompajlerom
+- **Provjerila i ispravila:** promijenila postavku u cancun i ponovno kompajlirala ugovor
+- **Naučila sam:** Iako nešto radi na lokalnoj razini, ne znači da radi uz druge postavke te sve funkcije nisu dostupne u svim dostupnihm verzijama. AI također može to predvidjeti i napisati kod krivo.
+
+## 8. 9.12. Objava na Sepoliji
+- **Tražila sam:** što odabrati u Remixu jer nema opcije iz uputa
+- **AI je vratio:** Browser Extension → Sepolia Testnet - MetaMask i redoslijed objave
+- **Provjerila i ispravila:** objavila token i modul te provjerila linkove za Etherscan i adresu koja je tamo zapisana
+- **Naučila sam:** token se objavljuje prvi jer modul treba njegovu adresu te također u različitim verzijama programa nazivi i postavke mogu se promijeniti.
+
+# 9. 9.12. Spajanje sučelja
+- **Tražila sam:** spajanje MetaMaska i pozive funkcija
+- **AI je vratio:** Pinia store i kod s balanceOf i burn
+- **Provjerila i ispravila:** Prvo sam provjerila saldo, nakon toga sam probala spaliti 1 token što je bilo uspješno. Nakon uspješnog spaljivanja, pokušala sam spaliti puno veći iznos (200000) koji je vratio grešku da nema dovoljno sredstava za spaljivanje.
+- **Naučila sam:** Primjer se prilagođava vlastitom ugovoru jer neće sve funkcije i pozivi biti identični, kako spojiti MetaMask i odraditi spaljivanje.
 
