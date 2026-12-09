@@ -108,8 +108,8 @@ contract EventGate is ERC20, Ownable, IEventGateToken {
     // K5, K6
     // Uloga: vlasnik ugovora. SPEC: K5, K6.
     function removeAdmin(address admin) external override {
-        require(msg.sender == owner(), "Caller is not the owner");
         require(admin != owner(), "Owner cannot be removed");
+        require(msg.sender == owner(), "Caller is not the owner");
         _admins[admin] = false;
         emit AdminRemoved(admin);
     }

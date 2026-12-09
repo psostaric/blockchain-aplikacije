@@ -181,6 +181,12 @@ interface IEventgateNFT {
     // Preskupo mora vratiti Resale price exceeds limit.
     function resellTicket(uint256 ticketId, uint256 resalePrice) external;
 
+    // Uloga: kupac. SPEC: K12.
+    // Ulaznica koja nije ponudena na preprodaju mora vratiti Ticket not for sale.
+    // Premaseno ogranicenje mora vratiti Ticket limit exceeded.
+    // Pogresan uplaceni iznos mora vratiti Incorrect payment amount.
+    function buyResaleTicket(uint256 ticketId) external payable;
+
     // Uloga: bilo koja adresa.
     function ticket(uint256 ticketId)
         external
@@ -230,5 +236,13 @@ interface IEventgateNFT {
         uint256 indexed ticketId,
         address indexed seller,
         uint256 resalePrice
+    );
+
+    // Uloga: kupac.
+    event ResaleTicketPurchased(
+        uint256 indexed ticketId,
+        address indexed buyer,
+        address indexed seller,
+        uint256 price
     );
 }
