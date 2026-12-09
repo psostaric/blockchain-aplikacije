@@ -5,9 +5,9 @@
 - Niša: Decentralizirani sustav za izdavanje ulaznica za događaje i njihovu prodaju i preprodaju. Sustav je za sve koji žele sigurnost i autentičnost te regulaciju preprodaje postavljajući najvišu cijenu preprodaje.
 - Modul: Članska iskaznica (NFT)
 - Tri odbijena prijedloga: 1. Ubacivanje prijave problema u sustav jer to zahtijeva ekstra funkcionalnosti i dosta logike za koju sumnjam da ću imati vremena, a i smatram da nije potrebna za opseg studentskog projekta; 2. Da organizator može tijekom procesa prodaje ulaznica povlačiti novac uz objašnjenje da možda neće moći platiti dvoranu - odbijeno jer smatram da organizator mora imati novce za događaj, a onda se nakon njegovog održavanja pokriva njime; 3. Veće ovlasti osoblju na ulazu - nepotrebno, njihova funkcionalnost je da samo provjere valjanost ulaznice na ulazu.
-- Što sam dodao u AGENTS.md:
-- Provjera:
-- Commit:
+- Što sam dodao u AGENTS.md: Dodan naziv projekta, zajednica i opis projekta te greške koje je AI radio u projektu.
+- Provjera: Provjerila sam je li AI sve dobro upisao te imam li spremne najbitnije stavke projekta prije nego krenem na 2. etapu.
+- Commit: Commitana niša, modul i tri odbijena prijedloga.
 
 - ### Prva transakcija
 - Moja adresa: 0xe2b7029FaE479D7a479663FDAF28bf6d7d9Ee4E6
