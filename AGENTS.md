@@ -1,7 +1,7 @@
 # Pravila projekta
 
 ## Projekt
-- Naziv: Sustav za izdavanje i prodaju ulaznica
+- Naziv: Eventgate
 - Zajednica: Fanovi i organizatori događaja koji žele poštenu prodaju ulaznica.
 - Opis: Decentralizirani sustav za izdavanje ulaznica za događaje i njihovu prodaju i preprodaju. Sustav je za sve koji žele sigurnost i autentičnost te regulaciju preprodaje postavljajući najvišu cijenu preprodaje.
 
