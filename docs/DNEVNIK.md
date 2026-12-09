@@ -111,7 +111,7 @@ U 1. dijelu etape 3 tražila sam AI da napravi sučelje po predlošku zadanom u 
 - **Provjerila i ispravila:** objavila token i modul te provjerila linkove za Etherscan i adresu koja je tamo zapisana
 - **Naučila sam:** token se objavljuje prvi jer modul treba njegovu adresu te također u različitim verzijama programa nazivi i postavke mogu se promijeniti.
 
-# 9. 9.12. Spajanje sučelja
+## 9. 9.12. Spajanje sučelja
 - **Tražila sam:** spajanje MetaMaska i pozive funkcija
 - **AI je vratio:** Pinia store i kod s balanceOf i burn
 - **Provjerila i ispravila:** Prvo sam provjerila saldo, nakon toga sam probala spaliti 1 token što je bilo uspješno. Nakon uspješnog spaljivanja, pokušala sam spaliti puno veći iznos (200000) koji je vratio grešku da nema dovoljno sredstava za spaljivanje.
