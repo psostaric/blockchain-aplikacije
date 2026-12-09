@@ -54,3 +54,13 @@ U 1. dijelu etape 3 tražila sam AI da napravi sučelje po predlošku zadanom u 
 | K2 | Na transferu s glavnom računa pokušala prebaviti 1 EVT na drugi račun. | Pada: "Token not transferable." | Pada: "Token not transferable." |
 | K3 | S glavnog računa sam prvo pozvala balanceOf i totalSupply računa primatelja, nakon toga sam obavila transakciju s funkcijom burn | Molekularni iznos manji za 1000000000000000000. | Molekularni iznos manji za 1000000000000000000. |
 | K5 | Odabrala sam drugi račun i u addAdmin dodala drugu adresu. | Pada: "Caller is not the owner." | Pada: "Caller is not the owner." |
+
+## T4 - Modul i testovi (8.12.2026.)
+
+| Zapis | Pogreška | Ispravak |
+| ------------- | ------------- | ------------- |
+| Greška u kodu u K6 | Kad je administrator pokušao ukloniti vlasnika, dobio je Caller is not the owner umjesto Owner cannot be removed. | Zamijenjen je redoslijed dviju provjera u removeAdmin. |
+| Preprodaja nije bila potpuna | Ulaznica se mogla ponuditi, ali ne i kupiti. | Dodana je funkcija buyResaleTicket. |
+| Pogrešna oznaka | Uz revokeMembership je stajao i K17, a pripada mu samo K18. | Prepravljeno da piše samo K18. |
+| SPEC je bio nepotpun | Nedostajala je cijena, plaćanje, preprodaja i dio poruka grešaka. | SPEC.md je dopisan. |
+
